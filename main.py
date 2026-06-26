@@ -39,7 +39,6 @@ class VolumeControl(Page):
         super().__init__(lp, index,update_cycle)
         self.sessions = AudioUtilities.GetAllSessions()
         self.slider = [0 for _ in range(8)]
-        self.update_cycle = 0
 
     def load(self):
         self.lp.Reset()
@@ -65,6 +64,8 @@ class VolumeControl(Page):
             volume = self.sessions[buts[0]].SimpleAudioVolume
             if (self.slider[buts[0]] == 1):
                 volume.SetMasterVolume(0 ,None)
+            elif (self.slider[buts[0]] == 8):
+                volume.SetMasterVolume(1 ,None)
             else:
                 volume.SetMasterVolume((self.slider[buts[0]])/10 ,None)
 
@@ -74,8 +75,10 @@ class VolumeControl(Page):
             for j in range(1,9):
                 if j <= 8-self.slider[i]:
                     self.lp.LedCtrlXY(i,j,0,0)
+                elif j-1 == 8-self.slider[i]:
+                    self.lp.LedCtrlXY(i,j,1,3)
                 else :
-                    self.lp.LedCtrlXY(i,j,3,0)
+                    self.lp.LedCtrlXY(i,j,1,0)
 
     def updateSession(self):
         self.sessions = AudioUtilities.GetAllSessions()
@@ -89,10 +92,9 @@ class VolumeControl(Page):
 
     def update(self):
         self.cycle_index+=1
-        if(self.cycle_index <= self.update_cycle):
+        if(self.cycle_index >= self.update_cycle):
             self.cycle_index = 0
             self.forceUpdate()
-            print("Update")
 
     def forceUpdate(self):
             self.updateSession()
